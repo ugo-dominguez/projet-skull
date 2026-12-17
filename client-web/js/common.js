@@ -28,7 +28,7 @@ function initHeader() {
     const title = document.createElement('h1');
     title.textContent = 'SKULL';
     const nav = document.createElement('nav');
-    const links = [['dashboard.html', 'Parties']];
+    const links = [['dashboard.html', 'Parties'], ['marketplace.html', 'Marketplace']];
     if (user && user.admin) links.push(['admin.html', 'Administration']);
     links.forEach(([href, label]) => {
         const a = document.createElement('a');
