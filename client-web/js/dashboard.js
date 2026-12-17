@@ -1,4 +1,4 @@
-if (!getToken() || !getUser()) location.replace('login.html');
+if (requireAuth()) { initHeader(); }
 
 const MIN_PLAYERS = 3;
 const MAX_PLAYERS = 6;
@@ -8,22 +8,9 @@ const emptyEl = document.getElementById('empty');
 const message = document.getElementById('message');
 const createForm = document.getElementById('create-form');
 
-document.getElementById('logout-btn').addEventListener('click', logout);
 document.getElementById('refresh-btn').addEventListener('click', loadGames);
 createForm.addEventListener('submit', createGame);
 
-function logout() {
-  clearSession();
-  location.replace('login.html');
-}
-
-function handleAuthError(err) {
-  if (err.status === 401 || err.status === 403) {
-    logout();
-    return true;
-  }
-  return false;
-}
 
 // GET /games renvoie toutes les parties : on ne garde que celles en attente de joueurs
 function isOpen(game) {

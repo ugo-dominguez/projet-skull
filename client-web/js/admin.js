@@ -1,0 +1,80 @@
+if (requireAdmin()) {
+    initHeader();
+    loadAll();
+}
+
+const message = document.getElementById('message');
+
+function loadAll() { loadReports(); loadPlayers(); }
+
+function row(titleText, metaText, buttons) {
+    const li = document.createElement('li');
+    li.className = 'game-item';
+    const info = document.createElement('div');
+    const t = document.createElement('strong');
+    t.textContent = titleText;
+    const m = document.createElement('div');
+    m.className = 'game-meta';
+    m.textContent = metaText;
+    info.append(t, m);
+    const actions = document.createElement('div');
+    buttons.forEach((b) => {
+        const btn = document.createElement('button');
+        btn.className = 'small' + (b.secondary ? ' secondary' : '');
+        btn.textContent = b.label;
+        btn.addEventListener('click', () => b.run(btn));
+        actions.appendChild(btn);
+    });
+    li.append(info, actions);
+    return li;
+}
+
+async function call(path, okText, button) {
+    if (button) button.disabled = true;
+    try {
+        await apiRequest(CONFIG.PLAYER_SERVICE_URL, path, { method: 'PUT' });
+        showMessage(message, okText, 'success');
+        loadAll();
+    } catch (err) {
+        if (!handleAuthError(err)) {
+            showMessage(message, err.status ? err.message : 'Action impossible.');
+            if (button) button.disabled = false;
+        }
+    }
+}
+
+async function loadReports() {
+    const list = document.getElementById('report-list');
+    try {
+        const reports = await apiRequest(CONFIG.PLAYER_SERVICE_URL, '/reports');
+        list.innerHTML = '';
+        document.getElementById('empty-reports').hidden = reports.length > 0;
+        reports.forEach((r) => list.appendChild(row(
+            `${r.reportedName} signalé par ${r.reporterName}`,
+            `${new Date(r.date).toLocaleString('fr-FR')} · ${r.reason}`,
+            [
+                { label: 'Bannir', run: (b) => confirm('Bannir ce joueur ?') && call(`/reports/${r.id}/ban`, 'Joueur banni.', b) },
+                { label: 'Sans suite', secondary: true, run: (b) => call(`/reports/${r.id}/dismiss`, 'Signalement classé.', b) },
+            ])));
+    } catch (err) {
+        if (!handleAuthError(err)) showMessage(message, 'Impossible de charger les signalements.');
+    }
+}
+
+async function loadPlayers() {
+    const list = document.getElementById('player-list');
+    try {
+        const players = await apiRequest(CONFIG.PLAYER_SERVICE_URL, '/players');
+        list.innerHTML = '';
+        players.forEach((p) => {
+            const buttons = p.admin ? [] : p.banned
+                ? [{ label: 'Débannir', secondary: true, run: (b) => call(`/players/${p.id}/unban`, 'Joueur débanni.', b) }]
+                : [{ label: 'Bannir', run: (b) => confirm(`Bannir ${p.username} ?`) && call(`/players/${p.id}/ban`, 'Joueur banni.', b) }];
+            list.appendChild(row(
+                p.username + (p.admin ? ' (admin)' : '') + (p.banned ? ' · BANNI' : ''),
+                p.email, buttons));
+        });
+    } catch (err) {
+        if (!handleAuthError(err)) showMessage(message, 'Impossible de charger les joueurs.');
+    }
+}

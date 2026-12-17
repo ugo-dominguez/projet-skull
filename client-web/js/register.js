@@ -9,6 +9,16 @@ form.addEventListener('submit', async (event) => {
   const password = document.getElementById('password').value;
   const confirm = document.getElementById('confirm').value;
 
+  if (!email || !username) {
+    showMessage(message, 'Veuillez renseigner un email et un pseudo.');
+    return;
+  }
+
+  if (password.length < 6) {
+    showMessage(message, 'Le mot de passe doit contenir au moins 6 caractères.');
+    return;
+  }
+
   if (password !== confirm) {
     showMessage(message, 'Les mots de passe ne correspondent pas.');
     return;
@@ -25,7 +35,19 @@ form.addEventListener('submit', async (event) => {
     showMessage(message, 'Compte créé ! Redirection vers la connexion...', 'success');
     setTimeout(() => location.href = 'login.html', 1200);
   } catch (err) {
-    showMessage(message, err.status ? err.message : 'Impossible de joindre le serveur.');
+    let text;
+    if (!err.status) {
+      text = 'Impossible de joindre le serveur.';
+    } else if (err.status === 409) {
+      text = err.message;
+    } else if (err.status === 400) {
+      text = err.message && !err.message.startsWith('Erreur ')
+          ? err.message
+          : 'Données d\'inscription invalides.';
+    } else {
+      text = err.message || `Erreur lors de l'inscription (${err.status}).`;
+    }
+    showMessage(message, text);
     submitBtn.disabled = false;
   }
 });
