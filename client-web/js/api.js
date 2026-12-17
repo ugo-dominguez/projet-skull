@@ -18,30 +18,33 @@ function clearSession() {
 
 // Appel HTTP générique.
 // - ajoute le JWT (Authorization: Bearer <token>) sauf si options.auth === false
-async function apiRequest(baseUrl, path, options = {}) {
-  const { auth = true, headers: customHeaders, ...fetchOptions } = options;
-  const headers = { 'Content-Type': 'application/json', ...(customHeaders || {}) };
-  const token = getToken();
+async function apiRequest(baseUrl, endpoint, options = {}) {
+  const headers = {
+    'Content-Type': 'application/json',
+    ...options.headers
+  };
 
-  if (token && auth !== false) {
-    headers['Authorization'] = `Bearer ${token}`;
+  if (options.auth !== false) {
+    const token = getToken();
+
+    if (token) {
+      headers.Authorization = `Bearer ${token}`;
+    }
   }
 
-  const res = await fetch(baseUrl + path, { ...fetchOptions, headers });
-  const text = await res.text();
+  const response = await fetch(`${baseUrl}${endpoint}`, {
+    ...options,
+    headers
+  });
 
-  let data = null;
-  if (text) {
-    try { data = JSON.parse(text); } catch { data = text; }
-  }
-
-  if (!res.ok) {
-    const message = (data && data.message) || (typeof data === 'string' && data) || `Erreur ${res.status}`;
-    const error = new Error(message);
-    error.status = res.status;
+  if (!response.ok) {
+    const body = await response.json().catch(() => null);
+    const error = new Error(body?.message || `Erreur ${response.status}`);
+    error.status = response.status;
     throw error;
   }
-  return data;
+
+  return response.status === 204 ? null : response.json();
 }
 
 function showMessage(element, text, type = 'error') {
