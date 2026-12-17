@@ -34,6 +34,21 @@ public class Game {
     @Column(name = "created_at", nullable = false)
     private Instant createdAt = Instant.now();
 
+    @Column(name = "winner_seat")
+    private Integer winnerSeat;
+
+    @Column(name = "finished_at")
+    private Instant finishedAt;
+
+    @Column(name = "result_sent", nullable = false, columnDefinition = "boolean default false")
+    private boolean resultSent;
+
+    @Column(name = "last_event", length = 500)
+    private String lastEvent;
+
+    @Column(name = "last_action_at")
+    private Instant lastActionAt;
+
     @OneToMany(mappedBy = "game", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("seat asc")
     private List<PlayerGame> playerGames = new ArrayList<>();
@@ -42,9 +57,7 @@ public class Game {
     @OrderBy("roundNumber asc")
     private List<Round> rounds = new ArrayList<>();
 
-    public int humanSlots() {
-        return maxPlayers - aiCount;
-    }
+    public int humanSlots() { return maxPlayers - aiCount; }
 
     public int humanCount() {
         return (int) playerGames.stream().filter(p -> !p.isAi()).count();

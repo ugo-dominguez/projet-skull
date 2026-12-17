@@ -37,6 +37,7 @@ services:
       SPRING_DATASOURCE_USERNAME: skull
       SPRING_DATASOURCE_PASSWORD: skull
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      SERVER_ERROR_INCLUDE_MESSAGE: always
     depends_on:
       db:
         condition: service_healthy
@@ -48,10 +49,13 @@ services:
     environment:
       <<: *security
       SERVICES_LADDER_URL: http://ladder-service:8080
+      SERVICES_MARKET_URL: http://market-service:8080
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/gamedb
       SPRING_DATASOURCE_USERNAME: skull
       SPRING_DATASOURCE_PASSWORD: skull
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      SERVER_ERROR_INCLUDE_MESSAGE: always
+      GAME_TURN_TIMEOUT_MINUTES: 3
     depends_on:
       db:
         condition: service_healthy
@@ -66,6 +70,7 @@ services:
       SPRING_DATASOURCE_USERNAME: skull
       SPRING_DATASOURCE_PASSWORD: skull
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      SERVER_ERROR_INCLUDE_MESSAGE: always
     depends_on:
       db:
         condition: service_healthy
@@ -80,6 +85,7 @@ services:
       SPRING_DATASOURCE_USERNAME: skull
       SPRING_DATASOURCE_PASSWORD: skull
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      SERVER_ERROR_INCLUDE_MESSAGE: always
     depends_on:
       db:
         condition: service_healthy

@@ -1,71 +1,95 @@
-if (requireAuth()) { initHeader(); }
-
 const MIN_PLAYERS = 3;
 const MAX_PLAYERS = 6;
+const STATUS = { WAITING: 'En attente', IN_PROGRESS: 'En cours', FINISHED: 'Terminée' };
 
-const listEl = document.getElementById('game-list');
-const emptyEl = document.getElementById('empty');
 const message = document.getElementById('message');
-const createForm = document.getElementById('create-form');
+const openList = document.getElementById('game-list');
+const openEmpty = document.getElementById('empty');
+const myList = document.getElementById('my-list');
+const myEmpty = document.getElementById('my-empty');
+let ownedSkins = [];
 
-document.getElementById('refresh-btn').addEventListener('click', loadGames);
-createForm.addEventListener('submit', createGame);
-
-
-// GET /games renvoie toutes les parties : on ne garde que celles en attente de joueurs
-function isOpen(game) {
-  return game.status === 'WAITING' && game.humansJoined < game.humanSlots;
+function pickSkin() {
+  const v = document.getElementById('skin').value;
+  if (v === 'random') {
+    return ownedSkins.length
+        ? ownedSkins[Math.floor(Math.random() * ownedSkins.length)].skinId
+        : null;
+  }
+  return v || null;
 }
 
-function isInGame(game, username) {
-  return game.players.some((p) => !p.ai && p.username === username && !p.left);
+async function loadSkins() {
+  try {
+    ownedSkins = await apiRequest(CONFIG.MARKET_SERVICE_URL, '/me/skins');
+  } catch (err) {
+    if (handleAuthError(err)) return;
+    ownedSkins = [];
+  }
+  const select = document.getElementById('skin');
+  ownedSkins.forEach((s) => {
+    const o = document.createElement('option');
+    o.value = s.skinId;
+    o.textContent = s.name;
+    select.appendChild(o);
+  });
+}
+
+function gameRow(game, buttons) {
+  const li = document.createElement('li');
+  li.className = 'game-item';
+
+  const info = document.createElement('div');
+  const title = document.createElement('strong');
+  title.textContent = `Partie ${game.id.slice(0, 8)}`;
+  const meta = document.createElement('div');
+  meta.className = 'game-meta';
+  meta.textContent = `${game.humansJoined}/${game.humanSlots} joueurs humains · ${game.aiCount} IA · ${STATUS[game.status] || game.status}`;
+  info.append(title, meta);
+
+  const actions = document.createElement('div');
+  buttons.forEach((b) => {
+    const btn = document.createElement('button');
+    btn.className = 'small' + (b.secondary ? ' secondary' : '');
+    btn.textContent = b.label;
+    btn.addEventListener('click', () => b.run(btn));
+    actions.appendChild(btn);
+  });
+
+  li.append(info, actions);
+  return li;
+}
+
+function render(open, mine) {
+  const mineIds = new Set(mine.map((g) => g.id));
+  const joinable = open.filter((g) => !mineIds.has(g.id) && g.humansJoined < g.humanSlots);
+
+  myList.innerHTML = '';
+  myEmpty.hidden = mine.length > 0;
+  mine.forEach((g) => myList.appendChild(gameRow(g, [
+    { label: 'Ouvrir', run: () => { location.href = `game.html?id=${g.id}`; } },
+    { label: 'Quitter', secondary: true, run: (b) => leaveGame(g, b) },
+  ])));
+
+  openList.innerHTML = '';
+  openEmpty.hidden = joinable.length > 0;
+  joinable.forEach((g) => openList.appendChild(gameRow(g, [
+    { label: 'Rejoindre', run: (b) => joinGame(g.id, b) },
+  ])));
 }
 
 async function loadGames() {
-  message.hidden = true;
   try {
-    const games = await apiRequest(CONFIG.GAME_SERVICE_URL, '/games');
-    renderGames(games);
+    const [open, mine] = await Promise.all([
+      apiRequest(CONFIG.GAME_SERVICE_URL, '/games'),
+      apiRequest(CONFIG.GAME_SERVICE_URL, '/games/mine'),
+    ]);
+    render(open, mine);
   } catch (err) {
     if (!handleAuthError(err)) {
       showMessage(message, err.status ? err.message : 'Impossible de charger les parties.');
     }
   }
-}
-
-function renderGames(games) {
-  const me = getUser();
-  const visible = games.filter((g) => isOpen(g) || isInGame(g, me.username));
-
-  listEl.innerHTML = '';
-  emptyEl.hidden = visible.length > 0;
-
-  visible.forEach((game) => {
-    const li = document.createElement('li');
-    li.className = 'game-item';
-
-    const info = document.createElement('div');
-    const title = document.createElement('strong');
-    title.textContent = `Partie ${game.id.slice(0, 8)}`;
-    const meta = document.createElement('div');
-    meta.className = 'game-meta';
-    meta.textContent = `${game.humansJoined}/${game.humanSlots} joueurs humains · ${game.aiCount} IA · ${game.status}`;
-    info.append(title, meta);
-
-    const button = document.createElement('button');
-    button.className = 'small';
-    if (isInGame(game, me.username)) {
-      button.textContent = 'Quitter';
-      button.classList.add('secondary');
-      button.addEventListener('click', () => leaveGame(game.id, button));
-    } else {
-      button.textContent = 'Rejoindre';
-      button.addEventListener('click', () => joinGame(game.id, button));
-    }
-
-    li.append(info, button);
-    listEl.appendChild(li);
-  });
 }
 
 async function createGame(event) {
@@ -78,18 +102,16 @@ async function createGame(event) {
     return;
   }
   if (aiCount < 0 || aiCount >= maxPlayers) {
-    showMessage(message, 'Le nombre d\'IA doit être positif et inférieur au nombre de joueurs.');
+    showMessage(message, "Le nombre d'IA doit être positif et inférieur au nombre de joueurs.");
     return;
   }
 
   try {
-    // POST /games  body : { maxPlayers, aiCount, skinId }  (skinId: null = apparence par défaut)
-    await apiRequest(CONFIG.GAME_SERVICE_URL, '/games', {
+    const game = await apiRequest(CONFIG.GAME_SERVICE_URL, '/games', {
       method: 'POST',
-      body: JSON.stringify({ maxPlayers, aiCount, skinId: null }),
+      body: JSON.stringify({ maxPlayers, aiCount, skinId: pickSkin() }),
     });
-    showMessage(message, 'Partie créée.', 'success');
-    loadGames();
+    location.href = `game.html?id=${game.id}`;
   } catch (err) {
     if (!handleAuthError(err)) {
       showMessage(message, err.status ? err.message : 'Impossible de créer la partie.');
@@ -100,9 +122,11 @@ async function createGame(event) {
 async function joinGame(gameId, button) {
   button.disabled = true;
   try {
-    await apiRequest(CONFIG.GAME_SERVICE_URL, `/games/${gameId}/join`, { method: 'POST', body: '{}' });
-    showMessage(message, 'Partie rejointe.', 'success');
-    loadGames();
+    await apiRequest(CONFIG.GAME_SERVICE_URL, `/games/${gameId}/join`, {
+      method: 'POST',
+      body: JSON.stringify({ skinId: pickSkin() }),
+    });
+    location.href = `game.html?id=${gameId}`;
   } catch (err) {
     if (!handleAuthError(err)) {
       showMessage(message, err.status ? err.message : 'Impossible de rejoindre la partie.');
@@ -111,11 +135,12 @@ async function joinGame(gameId, button) {
   }
 }
 
-async function leaveGame(gameId, button) {
+async function leaveGame(game, button) {
+  if (game.status === 'IN_PROGRESS' &&
+      !confirm('Quitter une partie en cours ? Une IA vous remplacera et vous serez compté comme perdant.')) return;
   button.disabled = true;
   try {
-    // POST /games/{id}/leave -> 204 No Content
-    await apiRequest(CONFIG.GAME_SERVICE_URL, `/games/${gameId}/leave`, { method: 'POST' });
+    await apiRequest(CONFIG.GAME_SERVICE_URL, `/games/${game.id}/leave`, { method: 'POST' });
     showMessage(message, 'Vous avez quitté la partie.', 'success');
     loadGames();
   } catch (err) {
@@ -126,4 +151,15 @@ async function leaveGame(gameId, button) {
   }
 }
 
-loadGames();
+async function init() {
+  document.getElementById('create-form').addEventListener('submit', createGame);
+  document.getElementById('refresh-btn').addEventListener('click', loadGames);
+  await loadSkins();
+  loadGames();
+  setInterval(loadGames, 5000);
+}
+
+if (requireAuth()) {
+  initHeader();
+  init();
+}

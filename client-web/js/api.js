@@ -47,8 +47,11 @@ async function apiRequest(baseUrl, endpoint, options = {}) {
   return response.status === 204 ? null : response.json();
 }
 
+let messageTimer = null;
 function showMessage(element, text, type = 'error') {
   element.textContent = text;
   element.className = `message ${type}`;
   element.hidden = false;
+  clearTimeout(messageTimer);
+  if (type === 'success') messageTimer = setTimeout(() => { element.hidden = true; }, 4000);
 }

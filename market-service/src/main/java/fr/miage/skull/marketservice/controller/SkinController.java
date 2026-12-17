@@ -137,4 +137,12 @@ public class SkinController {
         userSkins.save(target);
         return new OwnedSkinView(skinId, skin.getName(), true);
     }
+
+    @GetMapping("/internal/users/{userId}/skins/{skinId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void owns(@PathVariable UUID userId, @PathVariable UUID skinId) {
+        if (userSkins.findByUserIdAndSkinId(userId, skinId).isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Skin non possédé");
+        }
+    }
 }
