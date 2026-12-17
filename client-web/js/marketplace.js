@@ -1,32 +1,19 @@
-if (!getToken() || !getUser()) location.replace('login.html');
-
+if (requireAuth()) { initHeader(); }
 const gridEl = document.getElementById('skin-grid');
 const emptyEl = document.getElementById('empty');
 const message = document.getElementById('message');
 
-document.getElementById('logout-btn').addEventListener('click', logout);
 document.getElementById('refresh-btn').addEventListener('click', loadSkins);
 
-// Le formulaire de création n'est affiché qu'aux admins (le serveur vérifie aussi le rôle)
+
 if (getUser().admin) {
   document.getElementById('admin-card').hidden = false;
   document.getElementById('create-form').addEventListener('submit', createSkin);
 }
 
-function logout() {
-  clearSession();
-  location.replace('login.html');
-}
 
-function handleAuthError(err) {
-  if (err.status === 401) {
-    logout();
-    return true;
-  }
-  return false;
-}
 
-// Image de la tuile ; si le fichier n'existe pas encore, on affiche un emoji à la place
+//  si le fichier n'existe pas encore, on affiche un emoji à la place
 function tileImage(src, fallback, alt) {
   const img = document.createElement('img');
   img.src = src;
@@ -62,7 +49,6 @@ function renderSkins(skins, equippedId) {
   gridEl.innerHTML = '';
   emptyEl.hidden = skins.length > 0;
 
-  // Apparences débloquées en premier
   skins.sort((a, b) => Number(b.unlocked) - Number(a.unlocked) || a.name.localeCompare(b.name));
 
   skins.forEach((skin) => {
@@ -107,7 +93,7 @@ function renderSkins(skins, equippedId) {
   });
 }
 
-// Achat, étape 1 : demander un calcul au serveur
+
 async function askChallenge(skin, zone, button) {
   button.disabled = true;
   try {
@@ -144,7 +130,7 @@ function showChallenge(skin, challenge, zone, button) {
   input.focus();
 }
 
-// Achat, étape 2 : envoyer la réponse
+
 async function purchase(skin, challenge, input, zone, button, validate) {
   const answer = parseInt(input.value, 10);
   if (Number.isNaN(answer)) {
