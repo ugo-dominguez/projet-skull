@@ -115,3 +115,65 @@ button:hover:not(:disabled) { background: var(--accent-hover); }
 button:active:not(:disabled) { transform: translateY(1px); }
 button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 button:disabled
+
+header h1, header h1 a { color: var(--gold); }
+header h1 { margin: 0; font-size: 1.4rem; letter-spacing: 2px; }
+.brand { color: var(--gold); text-decoration: none; font-weight: 800; }
+
+.card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+.card-head h2 { margin: 0; }
+
+.game-item { gap: 1.5rem; padding: 1rem 0.75rem; }
+.item-info { min-width: 0; flex: 1; }
+.item-actions { display: flex; gap: 0.6rem; flex-shrink: 0; }
+
+.actions { gap: 1rem; margin-top: 1.5rem; }
+form .actions { margin-top: 1.75rem; }
+.actions button + button, .actions button + a, .actions a + button { margin-left: 0; }
+
+button.success { background: #2e7d32; }
+button.success:hover:not(:disabled) { background: #388e3c; }
+button.danger { background: #b3261e; }
+button.danger:hover:not(:disabled) { background: #cf3a30; }
+
+.game-item.banned { border-left: 3px solid var(--error); background: rgba(255, 107, 107, 0.06); }
+.game-item.banned strong { color: var(--error); }
+
+.message {
+  padding: 0.9rem 1.2rem;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  border-left-width: 5px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.message.error { background: #4a1d26; color: #ffd5d5; border-color: var(--error); }
+.message.success { background: #1d3a28; color: #d4f5d8; border-color: var(--success); }
+
+main > .message {
+  position: fixed;
+  top: 4.8rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 100;
+  width: min(92vw, 580px);
+  margin: 0;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+  animation: slide-in 0.2s ease-out;
+}
+@keyframes slide-in {
+  from { opacity: 0; transform: translate(-50%, -12px); }
+  to   { opacity: 1; transform: translate(-50%, 0); }
+}
+
+@media (max-width: 640px) {
+  .game-item { flex-direction: column; align-items: flex-start; gap: 0.8rem; }
+  main > .message { top: 4.2rem; }
+}

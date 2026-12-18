@@ -40,6 +40,7 @@ function gameRow(game, buttons) {
   li.className = 'game-item';
 
   const info = document.createElement('div');
+  info.className = 'item-info';
   const title = document.createElement('strong');
   title.textContent = `Partie ${game.id.slice(0, 8)}`;
   const meta = document.createElement('div');
@@ -48,6 +49,7 @@ function gameRow(game, buttons) {
   info.append(title, meta);
 
   const actions = document.createElement('div');
+  actions.className = 'item-actions';
   buttons.forEach((b) => {
     const btn = document.createElement('button');
     btn.className = 'small' + (b.secondary ? ' secondary' : '');

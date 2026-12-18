@@ -7,10 +7,11 @@ const message = document.getElementById('message');
 
 function loadAll() { loadReports(); loadPlayers(); }
 
-function row(titleText, metaText, buttons) {
+function row(titleText, metaText, buttons, extraClass = '') {
     const li = document.createElement('li');
-    li.className = 'game-item';
+    li.className = 'game-item' + (extraClass ? ' ' + extraClass : '');
     const info = document.createElement('div');
+    info.className = 'item-info';
     const t = document.createElement('strong');
     t.textContent = titleText;
     const m = document.createElement('div');
@@ -18,9 +19,13 @@ function row(titleText, metaText, buttons) {
     m.textContent = metaText;
     info.append(t, m);
     const actions = document.createElement('div');
+    actions.className = 'item-actions';
     buttons.forEach((b) => {
         const btn = document.createElement('button');
-        btn.className = 'small' + (b.secondary ? ' secondary' : '') + (b.danger ? ' danger' : '');
+        btn.className = 'small'
+            + (b.secondary ? ' secondary' : '')
+            + (b.danger ? ' danger' : '')
+            + (b.success ? ' success' : '');
         btn.textContent = b.label;
         btn.addEventListener('click', () => b.run(btn));
         actions.appendChild(btn);
@@ -53,8 +58,10 @@ async function loadReports() {
             `${r.reportedName} signalé par ${r.reporterName}`,
             `${new Date(r.date).toLocaleString('fr-FR')} · ${r.reason}`,
             [
-                { label: 'Bannir', danger: true, run: (b) => confirm('Bannir ce joueur ?') && call(`/reports/${r.id}/ban`, 'Joueur banni.', b) },
-                { label: 'Sans suite', secondary: true, run: (b) => call(`/reports/${r.id}/dismiss`, 'Signalement classé.', b) },
+                { label: 'Bannir', danger: true,
+                    run: (b) => confirm('Bannir ce joueur ?') && call(`/reports/${r.id}/ban`, 'Joueur banni.', b) },
+                { label: 'Sans suite', secondary: true,
+                    run: (b) => call(`/reports/${r.id}/dismiss`, 'Signalement classé.', b) },
             ])));
     } catch (err) {
         if (!handleAuthError(err)) showMessage(message, 'Impossible de charger les signalements.');
@@ -67,12 +74,17 @@ async function loadPlayers() {
         const players = await apiRequest(CONFIG.PLAYER_SERVICE_URL, '/players');
         list.innerHTML = '';
         players.forEach((p) => {
-            const buttons = p.admin ? [] : p.banned
-                ? [{ label: 'Débannir', secondary: true, run: (b) => call(`/players/${p.id}/unban`, 'Joueur débanni.', b) }]
-                : [{ label: 'Bannir', danger: true, run: (b) => confirm(`Bannir ${p.username} ?`) && call(`/players/${p.id}/ban`, 'Joueur banni.', b) }];
+            let buttons = [];
+            if (!p.admin) {
+                buttons = p.banned
+                    ? [{ label: 'Débannir', success: true,
+                        run: (b) => call(`/players/${p.id}/unban`, 'Joueur débanni.', b) }]
+                    : [{ label: 'Bannir', danger: true,
+                        run: (b) => confirm(`Bannir ${p.username} ?`) && call(`/players/${p.id}/ban`, 'Joueur banni.', b) }];
+            }
             list.appendChild(row(
                 p.username + (p.admin ? ' (admin)' : '') + (p.banned ? ' · BANNI' : ''),
-                p.email, buttons));
+                p.email, buttons, p.banned ? 'banned' : ''));
         });
     } catch (err) {
         if (!handleAuthError(err)) showMessage(message, 'Impossible de charger les joueurs.');

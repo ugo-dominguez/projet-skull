@@ -19,33 +19,42 @@
         <div id="event" class="game-event"></div>
     </section>
 
-    <section id="players" class="players"></section>
+    <div class="game-layout">
+        <div class="game-main">
+            <section id="players" class="players"></section>
 
-    <section id="me" class="card">
-        <div class="my-grid">
-            <div>
-                <h3>Ma main</h3>
-                <div id="hand" class="disc-row"></div>
-            </div>
-            <div>
-                <h3>Ma pile <small>(du dessous vers le dessus)</small></h3>
-                <div id="my-pile" class="disc-row"></div>
-            </div>
+            <section id="me" class="card">
+                <div class="my-grid">
+                    <div>
+                        <h3>Ma main</h3>
+                        <div id="hand" class="disc-row"></div>
+                    </div>
+                    <div>
+                        <h3>Ma pile <small>(du dessous vers le dessus)</small></h3>
+                        <div id="my-pile" class="disc-row"></div>
+                    </div>
+                </div>
+            </section>
         </div>
-    </section>
 
-    <section id="controls" class="card" hidden>
-        <div class="actions">
-            <button id="place-flower">Poser une fleur 🌸</button>
-            <button id="place-skull">Poser un crâne 💀</button>
-        </div>
-        <div class="actions">
-            <input type="number" id="bid-value" min="1" value="1">
-            <button id="bid-btn">Enchérir</button>
-            <button id="fold-btn" class="secondary">Se retirer</button>
-        </div>
-        <p id="hint"></p>
-    </section>
+        <aside id="controls" class="card controls" hidden>
+            <h3>Actions</h3>
+            <div class="control-group">
+                <span class="control-label">Poser un disque</span>
+                <button id="place-flower">🌸 Poser une fleur</button>
+                <button id="place-skull">💀 Poser un crâne</button>
+            </div>
+            <div class="control-group">
+                <span class="control-label">Enchère</span>
+                <div class="bid-row">
+                    <input type="number" id="bid-value" min="1" value="1">
+                    <button id="bid-btn">Enchérir</button>
+                </div>
+                <button id="fold-btn" class="secondary">Se retirer</button>
+            </div>
+            <p id="hint"></p>
+        </aside>
+    </div>
 
     <div class="actions game-footer">
         <button id="leave-btn" class="secondary small">Quitter la partie</button>
