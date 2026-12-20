@@ -48,6 +48,12 @@ public class PlayerGame {
     @Column(name = "has_left", nullable = false)
     private boolean hasLeft;
 
+    @Column(nullable = false, columnDefinition = "boolean default false")
+    private boolean folded;
+
+    @Column(name = "missed_turns", nullable = false, columnDefinition = "integer default 0")
+    private int missedTurns;
+
     @OneToMany(mappedBy = "playerGame", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Disc> discs = new ArrayList<>();
 

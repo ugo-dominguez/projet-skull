@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skull - Partie</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/game.css">
+</head>
+<body class="game">
+<header id="app-header"></header>
+<main>
+    <div id="message" class="message" hidden></div>
+
+    <section id="status-card" class="card status-card">
+        <div id="phase" class="game-phase"></div>
+        <div><span id="turn-text"></span><span id="countdown"></span></div>
+        <div id="bid-info"></div>
+        <div id="event" class="game-event"></div>
+    </section>
+
+    <div class="game-layout">
+        <div class="game-main">
+            <section id="players" class="players"></section>
+
+            <section id="me" class="card">
+                <div class="my-grid">
+                    <div>
+                        <h3>Ma main</h3>
+                        <div id="hand" class="disc-row"></div>
+                    </div>
+                    <div>
+                        <h3>Ma pile <small>(du dessous vers le dessus)</small></h3>
+                        <div id="my-pile" class="disc-row"></div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <aside id="controls" class="card controls" hidden>
+            <h3>Actions</h3>
+            <div class="control-group">
+                <span class="control-label">Poser un disque</span>
+                <button id="place-flower">🌸 Poser une fleur</button>
+                <button id="place-skull">💀 Poser un crâne</button>
+            </div>
+            <div class="control-group">
+                <span class="control-label">Enchère</span>
+                <div class="bid-row">
+                    <input type="number" id="bid-value" min="1" value="1">
+                    <button id="bid-btn">Enchérir</button>
+                </div>
+                <button id="fold-btn" class="secondary">Se retirer</button>
+            </div>
+            <p id="hint"></p>
+        </aside>
+    </div>
+
+    <div class="actions game-footer">
+        <button id="leave-btn" class="secondary small">Quitter la partie</button>
+        <a href="dashboard.html">Retour au tableau de bord</a>
+    </div>
+</main>
+<script src="config.js"></script>
+<script src="js/api.js"></script>
+<script src="js/common.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>

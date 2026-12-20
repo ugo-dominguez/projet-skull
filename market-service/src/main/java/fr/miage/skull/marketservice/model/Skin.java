@@ -26,4 +26,7 @@ public class Skin {
 
     @Column(name = "skull_image", nullable = false)
     private String skullImage;
+
+    @Column(name = "unlocked", columnDefinition = "boolean default false")
+    private boolean unlocked;
 }

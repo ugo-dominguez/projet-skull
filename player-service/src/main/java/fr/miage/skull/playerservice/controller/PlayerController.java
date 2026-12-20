@@ -47,6 +47,9 @@ public class PlayerController {
         if (repo.existsByEmail(req.email())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Email déjà utilisé");
         }
+        if (repo.existsByUsername(req.username())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Pseudo déjà utilisé");
+        }
         Player p = new Player();
         p.setEmail(req.email());
         p.setUsername(req.username());

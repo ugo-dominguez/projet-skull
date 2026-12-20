@@ -1,0 +1,146 @@
+body.game main { max-width: 1200px; }
+
+/* ---------- Bandeau d'état ---------- */
+.status-card {
+    display: grid;
+    gap: 0.3rem;
+    border-left: 4px solid var(--accent);
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+.status-card.my-turn {
+    border-left-color: var(--gold);
+    box-shadow: 0 0 0 1px rgba(249, 168, 37, 0.45), var(--shadow);
+}
+.status-card.finished { border-left-color: var(--success); }
+.game-phase {
+    color: var(--gold);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+}
+#turn-text { font-size: 1.25rem; font-weight: 700; }
+.status-card.my-turn #turn-text { color: var(--gold); }
+#countdown { color: var(--muted); font-size: 0.95rem; font-weight: 400; }
+.game-event {
+    margin-top: 0.4rem;
+    padding-top: 0.5rem;
+    border-top: 1px dashed var(--border);
+    color: var(--muted);
+    font-style: italic;
+}
+.game-event:empty { display: none; }
+.game-meta { color: var(--muted); font-size: 0.9rem; }
+
+/* ---------- Disposition : joueurs à gauche, commandes à droite ---------- */
+.game-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 280px;
+    gap: 1.5rem;
+    align-items: start;
+    margin-top: 1.25rem;
+}
+.game-layout:has(> #controls[hidden]) { grid-template-columns: minmax(0, 1fr); }
+.game-main { min-width: 0; }
+
+/* ---------- Joueurs ---------- */
+.players {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 0.9rem;
+    margin: 0 0 1.25rem;
+}
+.player-card {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0.9rem;
+    transition: border-color 0.2s, opacity 0.2s;
+}
+.player-card h3 { margin: 0 0 0.2rem; color: var(--text); font-size: 1.05rem; }
+.player-card.me { background: var(--card-2); border-color: #5b4a6d; }
+.player-card.current { border-color: var(--gold); animation: pulse 1.8s ease-in-out infinite; }
+.player-card.out { opacity: 0.45; }
+.player-card .game-meta { margin: 0 0 0.3rem; }
+.player-card button { margin-top: 0.5rem; width: 100%; }
+.score { color: var(--gold); letter-spacing: 2px; }
+
+@keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(249, 168, 37, 0.35); }
+    50% { box-shadow: 0 0 0 6px rgba(249, 168, 37, 0); }
+}
+
+/* ---------- Disques ---------- */
+.disc-row {
+    display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center;
+    min-height: 46px; margin: 0.4rem 0; color: var(--muted);
+}
+.disc {
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 1.4rem;
+    border: 2px solid #120b18;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45), inset 0 0 0 2px rgba(255, 255, 255, 0.12);
+    overflow: hidden;
+}
+.disc.flower { background: radial-gradient(circle at 35% 30%, #fff4f8, #f48fb1); }
+.disc.skull { background: radial-gradient(circle at 35% 30%, #5b4a6d, #1f1628); }
+.disc img { width: 100%; height: 100%; object-fit: cover; }
+.disc.small { width: 30px; height: 30px; font-size: 1rem; }
+.disc.revealed { opacity: 0.55; filter: grayscale(0.4); }
+.disc.hidden-disc {
+    background: repeating-linear-gradient(45deg, #1f1628, #1f1628 4px, #2c2038 4px, #2c2038 8px);
+    border-color: #4a3a5a;
+}
+
+/* ---------- Ma main et ma pile ---------- */
+.my-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+.my-grid h3 { margin-top: 0; color: var(--accent-soft); }
+.my-grid small { color: var(--muted); font-weight: 400; }
+
+/* ---------- Commandes (colonne de droite) ---------- */
+.controls {
+    position: sticky;
+    top: 5rem;
+    border-color: #5b4a6d;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+.controls h3 { margin: 0; color: var(--accent-soft); }
+.control-group { display: flex; flex-direction: column; gap: 0.6rem; }
+.control-label {
+    color: var(--muted);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+.controls button { width: 100%; }
+.bid-row { display: grid; grid-template-columns: 5rem 1fr; gap: 0.6rem; }
+.bid-row input { margin: 0; text-align: center; }
+#hint { margin: 0; color: var(--muted); font-size: 0.9rem; }
+
+.game-footer { margin-top: 1.5rem; }
+
+/* ---------- Écrans étroits : commandes sous le jeu, collées en bas ---------- */
+@media (max-width: 900px) {
+    .game-layout { grid-template-columns: minmax(0, 1fr); }
+    .controls {
+        position: sticky;
+        top: auto;
+        bottom: 0.75rem;
+        z-index: 10;
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 0.75rem 1.25rem;
+    }
+    .controls h3, #hint { flex-basis: 100%; }
+    .control-group { flex: 1 1 200px; }
+}
+@media (max-width: 640px) {
+    .my-grid { grid-template-columns: 1fr; }
+    .players { grid-template-columns: 1fr 1fr; }
+    #turn-text { font-size: 1.1rem; }
+}
