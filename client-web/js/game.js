@@ -132,6 +132,13 @@ function renderPlayers(s) {
             btn.addEventListener('click', () => act('reveal', { targetSeat: p.seat }));
             card.appendChild(btn);
         }
+        if (p.userId && !p.ai && p.seat !== s.mySeat) {
+            const report = document.createElement('button');
+            report.className = 'small secondary';
+            report.textContent = 'Signaler';
+            report.addEventListener('click', () => reportPlayer(p));
+            card.appendChild(report);
+        }
         box.appendChild(card);
     });
 }
@@ -280,4 +287,21 @@ async function start() {
 if (requireAuth()) {
     initHeader();
     start();
+}
+async function reportPlayer(p) {
+    const reason = prompt(`Pourquoi signaler ${p.username} ?`, 'Suspicion de triche');
+    if (reason === null) return; // annulé
+    if (!reason.trim()) {
+        showMessage(message, 'La raison du signalement est obligatoire.');
+        return;
+    }
+    try {
+        await apiRequest(CONFIG.PLAYER_SERVICE_URL, '/reports', {
+            method: 'POST',
+            body: JSON.stringify({ reportedId: p.userId, gameId: GAME_ID, reason: reason.trim() }),
+        });
+        showMessage(message, `${p.username} a été signalé. Merci, un administrateur va examiner le signalement.`, 'success');
+    } catch (err) {
+        showMessage(message, err.status ? err.message : 'Impossible d\'envoyer le signalement.');
+    }
 }

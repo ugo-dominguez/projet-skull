@@ -5,6 +5,37 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Skull - Marketplace</title>
   <link rel="stylesheet" href="css/style.css">
+<<<<<<< HEAD
+  <link rel="stylesheet" href="css/pages.css">
+</head>
+<body>
+  <header><h1>SKULL</h1></header>
+  <main>
+    <nav class="nav">
+      <a href="dashboard.html">Tableau de bord</a>
+      <a href="history.html">Historique</a>
+      <a href="ranking.html">Classement</a>
+      <a href="marketplace.html">Marketplace</a>
+      <a href="admin.html">Admin</a>
+    </nav>
+    <div class="card">
+      <h2>Marketplace</h2>
+      <div id="message" class="message" hidden></div>
+      <div id="skins" class="skin-grid"></div>
+      <div id="purchase" hidden>
+        <h3>Acheter : <span id="purchase-name"></span></h3>
+        <p class="challenge" id="challenge-text"></p>
+        <form id="purchase-form">
+          <label>Résultat de l'opération
+            <input type="number" id="answer" required>
+          </label>
+          <div class="actions">
+            <button type="submit">Valider l'achat</button>
+            <button type="button" id="cancel-btn" class="secondary">Annuler</button>
+          </div>
+        </form>
+      </div>
+=======
   <style>
     .skin-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem; }
     .skin-card { background: rgba(255, 255, 255, 0.04); border-radius: 10px; padding: 1rem; display: flex; flex-direction: column; gap: 0.6rem; }
@@ -46,11 +77,15 @@
         <label>Image du crâne (chemin ou URL) <input type="text" id="skin-skull" placeholder="img/skins/theme-crane.png" required></label>
         <div class="actions"><button type="submit">Créer</button></div>
       </form>
+>>>>>>> origin/develop
     </div>
   </main>
   <script src="config.js"></script>
   <script src="js/api.js"></script>
+<<<<<<< HEAD
+=======
   <script src="js/common.js"></script>
+>>>>>>> origin/develop
   <script src="js/marketplace.js"></script>
 </body>
 </html>

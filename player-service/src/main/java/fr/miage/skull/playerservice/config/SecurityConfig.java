@@ -29,6 +29,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/players").hasRole("ADMIN")
                         .requestMatchers("/players/*/ban", "/players/*/unban").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/reports").hasRole("ADMIN")
+                        .requestMatchers("/reports/*/ban", "/reports/*/dismiss").hasRole("ADMIN")
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(o -> o.jwt(j -> j.jwtAuthenticationConverter(converter)));
         return http.build();
