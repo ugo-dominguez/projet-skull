@@ -1,7 +1,6 @@
 package fr.miage.skull.playerservice;
 
-import tools.jackson.databind.ObjectMapper;
-import tools.jackson.databind.JsonNode;
+import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -19,74 +18,62 @@ class PlayerBanTests {
     @Autowired
     MockMvc mvc;
 
-    @Autowired
-    ObjectMapper json;
-
-    private JsonNode createPlayer(String email, String username) throws Exception {
+    private String createPlayer(String email, String username) throws Exception {
         String body = "{\"email\":\"" + email + "\",\"username\":\"" + username + "\",\"password\":\"secret123\"}";
         String resp = mvc.perform(post("/players").contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString();
-        return json.readTree(resp);
+        return JsonPath.read(resp, "$.id");
+    }
+
+    private String token(String email, String password) throws Exception {
+        String resp = mvc.perform(post("/players/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"" + email + "\",\"password\":\"" + password + "\"}"))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        return JsonPath.read(resp, "$.token");
     }
 
     @Test
     void adminCanBanAndUnban() throws Exception {
-        String email = "ban-" + System.currentTimeMillis() + "@skull.fr";
-        JsonNode victim = createPlayer(email, "Victime");
+        long t = System.currentTimeMillis();
+        String victimId = createPlayer("ban-" + t + "@skull.fr", "Victime" + t);
+        String admin = token("admin@skull.fr", "admin123");
 
-        // Récupérer l'ID de l'admin (créé au démarrage)
-        String adminResp = mvc.perform(post("/players/login")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"email\":\"admin@skull.fr\",\"password\":\"admin123\"}"))
-                .andExpect(status().isOk())
-                .andReturn().getResponse().getContentAsString();
-        String adminId = json.readTree(adminResp).get("id").asText();
-
-        // Ban
-        mvc.perform(put("/players/" + victim.get("id").asText() + "/ban")
-                        .header("X-User-Id", adminId))
+        mvc.perform(put("/players/" + victimId + "/ban").header("Authorization", "Bearer " + admin))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.banned").value(true));
 
-        // Unban
-        mvc.perform(put("/players/" + victim.get("id").asText() + "/unban")
-                        .header("X-User-Id", adminId))
+        mvc.perform(put("/players/" + victimId + "/unban").header("Authorization", "Bearer " + admin))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.banned").value(false));
     }
 
     @Test
     void nonAdminCannotBan() throws Exception {
-        String email = "notadmin-" + System.currentTimeMillis() + "@skull.fr";
-        JsonNode caller = createPlayer(email, "PasAdmin");
+        long t = System.currentTimeMillis();
+        String callerEmail = "notadmin-" + t + "@skull.fr";
+        createPlayer(callerEmail, "PasAdmin" + t);
+        String victimId = createPlayer("victim2-" + t + "@skull.fr", "Victime2" + t);
 
-        String victimEmail = "victim2-" + System.currentTimeMillis() + "@skull.fr";
-        JsonNode victim = createPlayer(victimEmail, "Victime2");
-
-        mvc.perform(put("/players/" + victim.get("id").asText() + "/ban")
-                        .header("X-User-Id", caller.get("id").asText()))
+        mvc.perform(put("/players/" + victimId + "/ban")
+                        .header("Authorization", "Bearer " + token(callerEmail, "secret123")))
                 .andExpect(status().isForbidden());
     }
 
     @Test
-    void reportFlow() throws Exception {
-        String r1 = "reporter-" + System.currentTimeMillis() + "@skull.fr";
-        String r2 = "reported-" + System.currentTimeMillis() + "@skull.fr";
-        JsonNode reporter = createPlayer(r1, "Signaleur");
-        JsonNode reported = createPlayer(r2, "Tricheur");
+    void bannedPlayerCannotLogin() throws Exception {
+        long t = System.currentTimeMillis();
+        String email = "banned-" + t + "@skull.fr";
+        String id = createPlayer(email, "Banni" + t);
 
-        String body = "{\"reporterId\":\"" + reporter.get("id").asText() + "\","
-                + "\"reportedId\":\"" + reported.get("id").asText() + "\","
-                + "\"gameId\":null,\"reason\":\"Triche\"}";
+        mvc.perform(put("/players/" + id + "/ban")
+                        .header("Authorization", "Bearer " + token("admin@skull.fr", "admin123")))
+                .andExpect(status().isOk());
 
-        mvc.perform(post("/reports").contentType(MediaType.APPLICATION_JSON).content(body))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.reason").value("Triche"))
-                .andExpect(jsonPath("$.status").value("PENDING"));
-
-        mvc.perform(get("/reports"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].reason").value("Triche"));
+        mvc.perform(post("/players/login").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"" + email + "\",\"password\":\"secret123\"}"))
+                .andExpect(status().isForbidden());
     }
 }

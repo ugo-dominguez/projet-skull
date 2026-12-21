@@ -8,6 +8,7 @@ import fr.miage.skull.playerservice.repository.ReportRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 
@@ -62,6 +63,37 @@ public class ReportController {
     public List<ReportView> listPending() {
         return reports.findByStatusOrderByReportDateDesc(ReportStatus.PENDING)
                 .stream().map(ReportController::toView).toList();
+    }
+
+    @PutMapping("/{id}/ban")
+    @Transactional
+    public ReportView ban(@PathVariable UUID id) {
+        Report r = findPending(id);
+        Player reported = r.getReported();
+        if (reported.isAdmin()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Impossible de bannir un administrateur");
+        }
+        reported.setBanned(true);
+        players.save(reported);
+        r.setStatus(ReportStatus.REVIEWED);
+        return toView(reports.save(r));
+    }
+
+    @PutMapping("/{id}/dismiss")
+    @Transactional
+    public ReportView dismiss(@PathVariable UUID id) {
+        Report r = findPending(id);
+        r.setStatus(ReportStatus.DISMISSED);
+        return toView(reports.save(r));
+    }
+
+    private Report findPending(UUID id) {
+        Report r = reports.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Signalement inconnu"));
+        if (r.getStatus() != ReportStatus.PENDING) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Signalement déjà traité");
+        }
+        return r;
     }
 
     private static ReportView toView(Report r) {
