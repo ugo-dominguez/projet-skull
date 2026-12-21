@@ -24,6 +24,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(a -> a
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
+                        .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                         .requestMatchers(HttpMethod.POST, "/players", "/players/login").permitAll()
                         .requestMatchers(HttpMethod.GET, "/players").hasRole("ADMIN")
                         .requestMatchers("/players/*/ban", "/players/*/unban").hasRole("ADMIN")
