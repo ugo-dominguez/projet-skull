@@ -27,7 +27,9 @@
     </div>
   </main>
   <script src="config.js"></script>
-  <script src="js/api.js"></script>
-  <script src="js/login.js"></script>
+  <script type="module">
+    import { LoginController } from './js/controllers/LoginController.js';
+    new LoginController().init();
+  </script>
 </body>
 </html>

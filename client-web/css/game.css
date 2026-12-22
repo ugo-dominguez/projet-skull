@@ -1,6 +1,5 @@
 body.game main { max-width: 1200px; }
 
-/* ---------- Bandeau d'état ---------- */
 .status-card {
     display: grid;
     gap: 0.3rem;
@@ -30,9 +29,7 @@ body.game main { max-width: 1200px; }
     font-style: italic;
 }
 .game-event:empty { display: none; }
-.game-meta { color: var(--muted); font-size: 0.9rem; }
 
-/* ---------- Disposition : joueurs à gauche, commandes à droite ---------- */
 .game-layout {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 280px;
@@ -43,7 +40,6 @@ body.game main { max-width: 1200px; }
 .game-layout:has(> #controls[hidden]) { grid-template-columns: minmax(0, 1fr); }
 .game-main { min-width: 0; }
 
-/* ---------- Joueurs ---------- */
 .players {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
@@ -58,7 +54,7 @@ body.game main { max-width: 1200px; }
     transition: border-color 0.2s, opacity 0.2s;
 }
 .player-card h3 { margin: 0 0 0.2rem; color: var(--text); font-size: 1.05rem; }
-.player-card.me { background: var(--card-2); border-color: #5b4a6d; }
+.player-card.me { background: var(--card-2); border-color: var(--border-accent); }
 .player-card.current { border-color: var(--gold); animation: pulse 1.8s ease-in-out infinite; }
 .player-card.out { opacity: 0.45; }
 .player-card .game-meta { margin: 0 0 0.3rem; }
@@ -70,7 +66,6 @@ body.game main { max-width: 1200px; }
     50% { box-shadow: 0 0 0 6px rgba(249, 168, 37, 0); }
 }
 
-/* ---------- Disques ---------- */
 .disc-row {
     display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center;
     min-height: 46px; margin: 0.4rem 0; color: var(--muted);
@@ -85,13 +80,13 @@ body.game main { max-width: 1200px; }
     overflow: hidden;
 }
 .disc.flower { background: radial-gradient(circle at 35% 30%, #fff4f8, #f48fb1); }
-.disc.skull { background: radial-gradient(circle at 35% 30%, #5b4a6d, #1f1628); }
+.disc.skull { background: radial-gradient(circle at 35% 30%, var(--border-accent), var(--bg-deep)); }
 .disc img { width: 100%; height: 100%; object-fit: cover; }
 .disc.small { width: 30px; height: 30px; font-size: 1rem; }
 .disc.revealed { opacity: 0.55; filter: grayscale(0.4); }
 .disc.hidden-disc {
-    background: repeating-linear-gradient(45deg, #1f1628, #1f1628 4px, #2c2038 4px, #2c2038 8px);
-    border-color: #4a3a5a;
+    background: repeating-linear-gradient(45deg, var(--bg-deep), var(--bg-deep) 4px, #2c2038 4px, #2c2038 8px);
+    border-color: var(--border-strong);
 }
 
 /* ---------- Ma main et ma pile ---------- */
@@ -99,11 +94,10 @@ body.game main { max-width: 1200px; }
 .my-grid h3 { margin-top: 0; color: var(--accent-soft); }
 .my-grid small { color: var(--muted); font-weight: 400; }
 
-/* ---------- Commandes (colonne de droite) ---------- */
 .controls {
     position: sticky;
     top: 5rem;
-    border-color: #5b4a6d;
+    border-color: var(--border-accent);
     display: flex;
     flex-direction: column;
     gap: 1.25rem;
@@ -124,7 +118,6 @@ body.game main { max-width: 1200px; }
 
 .game-footer { margin-top: 1.5rem; }
 
-/* ---------- Écrans étroits : commandes sous le jeu, collées en bas ---------- */
 @media (max-width: 900px) {
     .game-layout { grid-template-columns: minmax(0, 1fr); }
     .controls {

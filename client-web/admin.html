@@ -7,22 +7,23 @@
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<header id="app-header"></header>
-<main>
-    <div id="message" class="message" hidden></div>
-    <div class="card">
-        <h2>Signalements en attente</h2>
-        <ul id="report-list" class="game-list"></ul>
-        <p id="empty-reports" class="empty" hidden>Aucun signalement en attente.</p>
-    </div>
-    <div class="card" style="margin-top: 1.5rem;">
-        <h2>Joueurs</h2>
-        <ul id="player-list" class="game-list"></ul>
-    </div>
-</main>
-<script src="config.js"></script>
-<script src="js/api.js"></script>
-<script src="js/common.js"></script>
-<script src="js/admin.js"></script>
+    <header id="app-header"></header>
+    <main>
+        <div id="message" class="message" hidden></div>
+        <div class="card">
+            <h2>Signalements en attente</h2>
+            <ul id="report-list" class="game-list"></ul>
+            <p id="empty-reports" class="empty" hidden>Aucun signalement en attente.</p>
+        </div>
+        <div class="card" style="margin-top: 1.5rem;">
+            <h2>Joueurs</h2>
+            <ul id="player-list" class="game-list"></ul>
+        </div>
+    </main>
+    <script src="config.js"></script>
+  <script type="module">
+    import { AdminController } from './js/controllers/AdminController.js';
+    new AdminController().init();
+  </script>
 </body>
 </html>

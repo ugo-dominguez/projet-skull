@@ -1,17 +1,28 @@
 :root {
   --bg: #1b1322;
   --bg-glow: #3a2447;
+  --bg-deep: #1f1628;
   --card: #2a1f33;
   --card-2: #33263f;
   --border: #3d2d4a;
+  --border-strong: #4a3a5a;
+  --border-accent: #5b4a6d;
+
   --accent: #c2185b;
   --accent-hover: #d81b60;
   --accent-soft: #f48fb1;
   --gold: #f9a825;
+
   --text: #f5f0f7;
   --muted: #b5a7bf;
+
   --error: #ff6b6b;
   --success: #66bb6a;
+  --success-strong: #2e7d32;
+  --success-strong-hover: #388e3c;
+  --danger: #b3261e;
+  --danger-hover: #cf3a30;
+
   --radius: 12px;
   --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
 }
@@ -29,7 +40,10 @@ body {
   line-height: 1.45;
 }
 
-/* ---------- En-tête ---------- */
+h2 { margin: 0 0 1rem; color: var(--accent-soft); font-size: 1.25rem; }
+h3 { margin: 1rem 0 0.4rem; color: var(--text); font-size: 1rem; }
+a { color: var(--accent-soft); }
+
 header {
   position: sticky;
   top: 0;
@@ -43,13 +57,15 @@ header {
   backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--border);
 }
-header h1 { margin: 0; font-size: 1.4rem; }
+header h1 { margin: 0; font-size: 1.4rem; letter-spacing: 2px; }
 .brand {
   color: var(--gold);
   text-decoration: none;
   font-weight: 800;
   letter-spacing: 2px;
 }
+header h1 { color: var(--gold); }
+
 header nav { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
 header nav a {
   padding: 0.4rem 0.8rem;
@@ -62,7 +78,6 @@ header nav a:hover { color: var(--text); background: var(--card); }
 header nav a.active { color: var(--text); background: var(--card-2); }
 header nav button { margin-left: 0.5rem; }
 
-/* ---------- Structure ---------- */
 main { max-width: 860px; margin: 2rem auto; padding: 0 1rem 3rem; }
 
 .card {
@@ -72,17 +87,21 @@ main { max-width: 860px; margin: 2rem auto; padding: 0 1rem 3rem; }
   padding: 1.75rem;
   box-shadow: var(--shadow);
 }
-main > .card + .card, main > .card + section.card { margin-top: 1.5rem; }
+main > .card + .card,
+main > .card + section.card { margin-top: 1.5rem; }
 
-h2 { margin: 0 0 1rem; color: var(--accent-soft); font-size: 1.25rem; }
-h3 { margin: 1rem 0 0.4rem; color: var(--text); font-size: 1rem; }
-a { color: var(--accent-soft); }
+.card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+.card-head h2 { margin: 0; }
 
-/* Pages de connexion / inscription */
 body.auth main { max-width: 440px; margin-top: 4rem; }
 body.auth header { justify-content: center; }
 
-/* ---------- Formulaires ---------- */
 label { display: block; margin-bottom: 1rem; font-size: 0.9rem; color: var(--muted); }
 
 input, select {
@@ -91,15 +110,14 @@ input, select {
   margin-top: 0.4rem;
   padding: 0.7rem;
   border-radius: 8px;
-  border: 1px solid #4a3a5a;
-  background: #1f1628;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-deep);
   color: var(--text);
   font-size: 1rem;
   font-family: inherit;
 }
 input:focus, select:focus { outline: 2px solid var(--accent); border-color: transparent; }
 
-/* ---------- Boutons ---------- */
 button {
   padding: 0.7rem 1.2rem;
   border: none;
@@ -114,36 +132,63 @@ button {
 button:hover:not(:disabled) { background: var(--accent-hover); }
 button:active:not(:disabled) { transform: translateY(1px); }
 button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
-button:disabled
+button:disabled { opacity: 0.5; cursor: not-allowed; }
 
-header h1, header h1 a { color: var(--gold); }
-header h1 { margin: 0; font-size: 1.4rem; letter-spacing: 2px; }
-.brand { color: var(--gold); text-decoration: none; font-weight: 800; }
+button.small { padding: 0.4rem 0.85rem; font-size: 0.9rem; }
+button.secondary { background: transparent; border: 1px solid var(--border-accent); color: var(--text); }
+button.secondary:hover:not(:disabled) { background: var(--card-2); }
+button.success { background: var(--success-strong); }
+button.success:hover:not(:disabled) { background: var(--success-strong-hover); }
+button.danger { background: var(--danger); }
+button.danger:hover:not(:disabled) { background: var(--danger-hover); }
 
-.card-head {
+.actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+form .actions { margin-top: 1.75rem; }
+
+.game-list { list-style: none; margin: 0; padding: 0; }
+
+.game-item {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 1rem;
-  margin-bottom: 1.25rem;
+  gap: 1.5rem;
+  padding: 1rem 0.75rem;
+  border-bottom: 1px solid var(--border);
 }
-.card-head h2 { margin: 0; }
+.game-item:last-child { border-bottom: none; }
+.game-item.banned { border-left: 3px solid var(--error); background: rgba(255, 107, 107, 0.06); }
+.game-item.banned strong { color: var(--error); }
 
-.game-item { gap: 1.5rem; padding: 1rem 0.75rem; }
 .item-info { min-width: 0; flex: 1; }
 .item-actions { display: flex; gap: 0.6rem; flex-shrink: 0; }
 
-.actions { gap: 1rem; margin-top: 1.5rem; }
-form .actions { margin-top: 1.75rem; }
-.actions button + button, .actions button + a, .actions a + button { margin-left: 0; }
+.game-meta { color: var(--muted); font-size: 0.9rem; }
+.empty { margin: 1rem 0 0; color: var(--muted); font-style: italic; text-align: center; }
 
-button.success { background: #2e7d32; }
-button.success:hover:not(:disabled) { background: #388e3c; }
-button.danger { background: #b3261e; }
-button.danger:hover:not(:disabled) { background: #cf3a30; }
+.badge {
+  display: inline-block;
+  margin-left: 0.4rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--accent-soft);
+  font-size: 0.72rem;
+  font-weight: 600;
+  vertical-align: middle;
+}
+.badge.unlocked { background: rgba(102, 187, 106, 0.2); color: var(--success); }
+.badge.locked { background: rgba(255, 255, 255, 0.1); color: var(--muted); }
 
-.game-item.banned { border-left: 3px solid var(--error); background: rgba(255, 107, 107, 0.06); }
-.game-item.banned strong { color: var(--error); }
+table.data { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+table.data th,
+table.data td { padding: 0.6rem 0.5rem; border-bottom: 1px solid var(--border); text-align: left; }
+table.data tbody tr:hover { background: rgba(255, 255, 255, 0.03); }
 
 .message {
   padding: 0.9rem 1.2rem;
@@ -174,6 +219,7 @@ main > .message {
 }
 
 @media (max-width: 640px) {
+  header { padding: 0.8rem 1rem; }
   .game-item { flex-direction: column; align-items: flex-start; gap: 0.8rem; }
   main > .message { top: 4.2rem; }
 }

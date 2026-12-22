@@ -33,7 +33,9 @@
     </div>
   </main>
   <script src="config.js"></script>
-  <script src="js/api.js"></script>
-  <script src="js/register.js"></script>
+  <script type="module">
+    import { RegisterController } from './js/controllers/RegisterController.js';
+    new RegisterController().init();
+  </script>
 </body>
 </html>
