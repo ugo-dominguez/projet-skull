@@ -35,7 +35,11 @@ public class ReportController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
+    @Transactional
     public ReportView create(@AuthenticationPrincipal Jwt jwt, @RequestBody CreateReport req) {
+        if (req.reportedId() == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Joueur signalé requis");
+        }
         if (req.reason() == null || req.reason().isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Raison requise");
         }
@@ -52,14 +56,14 @@ public class ReportController {
         r.setReporter(reporter);
         r.setReported(reported);
         r.setGameId(req.gameId());
-        r.setReason(req.reason());
+        r.setReason(req.reason().trim());
         r.setReportDate(Instant.now());
         r.setStatus(ReportStatus.PENDING);
-        reports.save(r);
-        return toView(r);
+        return toView(reports.save(r));
     }
 
     @GetMapping
+    @Transactional(readOnly = true)
     public List<ReportView> listPending() {
         return reports.findByStatusOrderByReportDateDesc(ReportStatus.PENDING)
                 .stream().map(ReportController::toView).toList();

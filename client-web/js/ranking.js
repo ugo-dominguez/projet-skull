@@ -7,11 +7,11 @@ loadRanking();
 
 async function loadRanking() {
   try {
-    const rows = await apiRequest(CONFIG.LADDER_SERVICE_URL, '/ladder');
+    const rows = await apiRequest(CONFIG.LADDER_SERVICE_URL, '/ladder?sort=wins&limit=50');
     body.innerHTML = '';
-    rows.forEach((r, i) => {
+    rows.forEach((r) => {
       const tr = document.createElement('tr');
-      [i + 1, r.username, r.points ?? 0, r.wins ?? 0, r.games ?? 0].forEach((v) => {
+      [r.rank, r.username, r.wins ?? 0, r.gamesPlayed ?? 0, `${Math.round((r.ratio ?? 0) * 100)} %`].forEach((v) => {
         const td = document.createElement('td');
         td.textContent = v;
         tr.appendChild(td);
@@ -20,8 +20,6 @@ async function loadRanking() {
     });
   } catch (err) {
     if (handleAuthError(err)) return;
-    showMessage(message, err.status === 404
-        ? 'Route GET /ladder non disponible sur ladder-service (voir CLIENT-ROUTES.md).'
-        : err.message);
+    showMessage(message, err.status ? err.message : 'Impossible de charger le classement.');
   }
 }

@@ -8,18 +8,26 @@ loadHistory();
 
 async function loadHistory() {
   try {
-    const rows = await apiRequest(CONFIG.LADDER_SERVICE_URL, `/players/${getUser().id}/history`);
+    const games = await apiRequest(CONFIG.LADDER_SERVICE_URL, '/me/history');
+    const me = getUser();
     body.innerHTML = '';
-    emptyEl.hidden = rows.length > 0;
-    rows.forEach((r) => {
-      const tr = document.createElement('tr');
+    emptyEl.hidden = games.length > 0;
+
+    games.forEach((g) => {
+      const mine = g.players.find((p) => p.userId === me.id);
+      if (!mine) return;
+
+      const position = mine.winner ? 1 : 1 + g.players.filter((p) => p.score > mine.score).length;
+      const result = mine.winner ? 'Victoire' : (mine.hasLeft ? 'Abandon' : 'Défaite');
+
       const values = [
-        r.gameId ? r.gameId.slice(0, 8) : '-',
-        r.date ? new Date(r.date).toLocaleString('fr-FR') : '-',
-        r.position ?? '-',
-        r.points ?? '-',
-        r.result ?? '-',
+        g.gameId ? g.gameId.slice(0, 8) : '-',
+        g.finishedAt ? new Date(g.finishedAt).toLocaleString('fr-FR') : '-',
+        `${position} / ${g.players.length}`,
+        mine.score,
+        result,
       ];
+      const tr = document.createElement('tr');
       values.forEach((v) => {
         const td = document.createElement('td');
         td.textContent = v;
@@ -29,8 +37,6 @@ async function loadHistory() {
     });
   } catch (err) {
     if (handleAuthError(err)) return;
-    showMessage(message, err.status === 404
-        ? 'Route GET /players/{id}/history non disponible sur ladder-service (voir CLIENT-ROUTES.md).'
-        : err.message);
+    showMessage(message, err.status ? err.message : 'Impossible de charger l\'historique.');
   }
 }
