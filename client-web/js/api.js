@@ -16,8 +16,6 @@ function clearSession() {
   localStorage.removeItem(USER_KEY);
 }
 
-// Appel HTTP générique.
-// - ajoute le JWT (Authorization: Bearer <token>) sauf si options.auth === false
 async function apiRequest(baseUrl, endpoint, options = {}) {
   const headers = {
     'Content-Type': 'application/json',
@@ -49,7 +47,7 @@ async function apiRequest(baseUrl, endpoint, options = {}) {
 
 let messageTimer = null;
 function showMessage(element, text, type = 'error') {
-  element.textContent = (type === 'error' ? 'erreur' : 'valid ') + text;
+  element.textContent = text;
   element.className = `message ${type}`;
   element.hidden = false;
   element.onclick = () => { element.hidden = true; };

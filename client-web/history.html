@@ -8,27 +8,21 @@
   <link rel="stylesheet" href="css/pages.css">
 </head>
 <body>
-  <header><h1>SKULL</h1></header>
-  <main>
-    <nav class="nav">
-      <a href="dashboard.html">Tableau de bord</a>
-      <a href="history.html">Historique</a>
-      <a href="ranking.html">Classement</a>
-      <a href="marketplace.html">Marketplace</a>
-      <a href="admin.html">Admin</a>
-    </nav>
-    <div class="card">
-      <h2>Mes parties</h2>
-      <div id="message" class="message" hidden></div>
-      <table class="data">
-        <thead><tr><th>Partie</th><th>Date</th><th>Position</th><th>Points</th><th>Résultat</th></tr></thead>
-        <tbody id="history-body"></tbody>
-      </table>
-      <p id="empty" class="empty" hidden>Aucune partie jouée pour le moment.</p>
-    </div>
-  </main>
-  <script src="config.js"></script>
-  <script src="js/api.js"></script>
-  <script src="js/history.js"></script>
+<header id="app-header"></header>
+<main>
+  <div class="card">
+    <h2>Mes parties</h2>
+    <div id="message" class="message" hidden></div>
+    <table class="data">
+      <thead><tr><th>Partie</th><th>Date</th><th>Position</th><th>Points</th><th>Résultat</th></tr></thead>
+      <tbody id="history-body"></tbody>
+    </table>
+    <p id="empty" class="empty" hidden>Aucune partie jouée pour le moment.</p>
+  </div>
+</main>
+<script src="config.js"></script>
+<script src="js/api.js"></script>
+<script src="js/common.js"></script>
+<script src="js/history.js"></script>
 </body>
 </html>

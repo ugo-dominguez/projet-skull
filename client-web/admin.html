@@ -1,72 +1,28 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<<<<<<< HEAD
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Skull - Administration</title>
-  <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/pages.css">
-</head>
-<body>
-  <header><h1>SKULL</h1></header>
-  <main>
-    <nav class="nav">
-      <a href="dashboard.html">Tableau de bord</a>
-      <a href="history.html">Historique</a>
-      <a href="ranking.html">Classement</a>
-      <a href="marketplace.html">Marketplace</a>
-      <a href="admin.html">Admin</a>
-    </nav>
-    <div id="message" class="message" hidden></div>
-
-    <div class="card">
-      <h2>Signalements</h2>
-      <table class="data">
-        <thead><tr><th>Joueur signalé</th><th>Signalé par</th><th>Motif</th><th></th></tr></thead>
-        <tbody id="reports-body"></tbody>
-      </table>
-      <p id="reports-empty" class="empty" hidden>Aucun signalement.</p>
-    </div>
-
-    <div class="card" style="margin-top: 1.5rem;">
-      <h2>Créer une apparence</h2>
-      <form id="skin-form">
-        <label>Nom <input type="text" id="skin-name" required></label>
-        <label>Prix <input type="number" id="skin-price" min="0" required></label>
-        <div class="actions"><button type="submit">Créer</button></div>
-      </form>
-    </div>
-  </main>
-  <script src="config.js"></script>
-  <script src="js/api.js"></script>
-  <script src="js/admin.js"></script>
-</body>
-</html>
-=======
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Skull - Administration</title>
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-    <header id="app-header"></header>
-    <main>
-        <div id="message" class="message" hidden></div>
-        <div class="card">
-            <h2>Signalements en attente</h2>
-            <ul id="report-list" class="game-list"></ul>
-            <p id="empty-reports" class="empty" hidden>Aucun signalement en attente.</p>
-        </div>
-        <div class="card" style="margin-top: 1.5rem;">
-            <h2>Joueurs</h2>
-            <ul id="player-list" class="game-list"></ul>
-        </div>
-    </main>
-    <script src="config.js"></script>
-    <script src="js/api.js"></script>
-    <script src="js/common.js"></script>
-    <script src="js/admin.js"></script>
+<header id="app-header"></header>
+<main>
+    <div id="message" class="message" hidden></div>
+    <div class="card">
+        <h2>Signalements en attente</h2>
+        <ul id="report-list" class="game-list"></ul>
+        <p id="empty-reports" class="empty" hidden>Aucun signalement en attente.</p>
+    </div>
+    <div class="card" style="margin-top: 1.5rem;">
+        <h2>Joueurs</h2>
+        <ul id="player-list" class="game-list"></ul>
+    </div>
+</main>
+<script src="config.js"></script>
+<script src="js/api.js"></script>
+<script src="js/common.js"></script>
+<script src="js/admin.js"></script>
 </body>
 </html>
->>>>>>> origin/develop

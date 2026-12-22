@@ -1,4 +1,4 @@
-if (!getToken() || !getUser()) location.replace('login.html');
+if (requireAuth()) { initHeader(); }
 
 const message = document.getElementById('message');
 const body = document.getElementById('history-body');
@@ -6,7 +6,6 @@ const emptyEl = document.getElementById('empty');
 
 loadHistory();
 
-// GET /players/{id}/history (ladder-service) -> [{ gameId, date, position, points, result }]
 async function loadHistory() {
   try {
     const rows = await apiRequest(CONFIG.LADDER_SERVICE_URL, `/players/${getUser().id}/history`);
@@ -29,9 +28,9 @@ async function loadHistory() {
       body.appendChild(tr);
     });
   } catch (err) {
-    if (err.status === 401 || err.status === 403) { clearSession(); location.replace('login.html'); return; }
+    if (handleAuthError(err)) return;
     showMessage(message, err.status === 404
-      ? 'Route GET /players/{id}/history non disponible sur ladder-service (voir CLIENT-ROUTES.md).'
-      : err.message);
+        ? 'Route GET /players/{id}/history non disponible sur ladder-service (voir CLIENT-ROUTES.md).'
+        : err.message);
   }
 }
