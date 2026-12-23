@@ -34,7 +34,11 @@ function initHeader() {
     title.appendChild(brand);
 
     const nav = document.createElement('nav');
-    const links = [['dashboard.html', 'Parties'], ['marketplace.html', 'Marketplace']];
+    const links = [['dashboard.html', 'Parties'],
+    ['marketplace.html', 'Marketplace'],
+    ['history.html', 'Historique'],
+    ['ranking.html', 'Classement'],];
+
     if (user && user.admin) links.push(['admin.html', 'Administration']);
 
     const current = location.pathname.split('/').pop() || 'index.html';
