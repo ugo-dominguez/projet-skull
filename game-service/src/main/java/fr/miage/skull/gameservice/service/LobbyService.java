@@ -4,6 +4,7 @@ import fr.miage.skull.gameservice.model.Game;
 import fr.miage.skull.gameservice.model.GameStatus;
 import fr.miage.skull.gameservice.model.PlayerGame;
 import fr.miage.skull.gameservice.repository.GameRepository;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -11,24 +12,31 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.UUID;
+import java.time.Instant;
 
 @Service
 public class LobbyService {
 
     public static final int MIN_PLAYERS = 3;
     public static final int MAX_PLAYERS = 6;
+    private static final List<GameStatus> ACTIVE = List.of(GameStatus.WAITING, GameStatus.IN_PROGRESS);
 
-    public record PlayerView(String username, boolean ai, int seat, boolean left) {}
+    public record PlayerView(UUID userId, String username, boolean ai, int seat, boolean left) {}
     public record GameView(UUID id, GameStatus status, int maxPlayers, int aiCount,
                            int humanSlots, int humansJoined, UUID creatorId,
                            List<PlayerView> players) {}
 
     private final GameRepository games;
     private final GameEngine engine;
+    private final AiPlayer ai;
+    private final ApplicationEventPublisher events;
 
-    public LobbyService(GameRepository games, GameEngine engine) {
+    public LobbyService(GameRepository games, GameEngine engine, AiPlayer ai,
+                        ApplicationEventPublisher events) {
         this.games = games;
         this.engine = engine;
+        this.ai = ai;
+        this.events = events;
     }
 
     @Transactional
@@ -41,6 +49,7 @@ public class LobbyService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "aiCount doit être entre 0 et " + (maxPlayers - 1));
         }
+        requireNotInGame(userId);
 
         Game g = new Game();
         g.setMaxPlayers(maxPlayers);
@@ -62,6 +71,11 @@ public class LobbyService {
     }
 
     @Transactional(readOnly = true)
+    public List<GameView> listMine(UUID userId) {
+        return games.findForUser(userId, ACTIVE).stream().map(LobbyService::toView).toList();
+    }
+
+    @Transactional(readOnly = true)
     public GameView get(UUID gameId) {
         return toView(games.findById(gameId).orElseThrow(LobbyService::notFound));
     }
@@ -76,6 +90,7 @@ public class LobbyService {
         if (g.getPlayerGames().stream().anyMatch(p -> userId.equals(p.getUserId()))) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Déjà dans cette partie");
         }
+        requireNotInGame(userId);
         if (g.humanCount() >= g.humanSlots()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Partie complète");
         }
@@ -110,16 +125,30 @@ public class LobbyService {
             case IN_PROGRESS -> {
                 me.setHasLeft(true);
                 if (g.activeHumanCount() == 0) {
-                    g.setStatus(GameStatus.FINISHED);
+                    engine.abandon(g);
+                } else {
+                    ai.play(g);
+                }
+                g.setLastActionAt(Instant.now());
+                if (g.getStatus() == GameStatus.FINISHED) {
+                    events.publishEvent(new GameFinishedEvent(g.getId()));
                 }
             }
             case FINISHED -> throw new ResponseStatusException(HttpStatus.CONFLICT, "Partie terminée");
         }
     }
 
+    private void requireNotInGame(UUID userId) {
+        if (games.countActiveForUser(userId, ACTIVE) > 0) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Vous êtes déjà dans une partie non terminée : quittez-la d'abord");
+        }
+    }
+
     private void startIfFull(Game g) {
         if (g.humanCount() == g.humanSlots()) {
             engine.start(g);
+            ai.play(g);
         }
     }
 
@@ -142,7 +171,7 @@ public class LobbyService {
         return new GameView(g.getId(), g.getStatus(), g.getMaxPlayers(), g.getAiCount(),
                 g.humanSlots(), g.humanCount(), g.getCreatorId(),
                 g.getPlayerGames().stream()
-                        .map(p -> new PlayerView(p.getUsername(), p.controlledByAi(), p.getSeat(), p.isHasLeft()))
+                        .map(p -> new PlayerView(p.getUserId(), p.getUsername(), p.controlledByAi(), p.getSeat(), p.isHasLeft()))
                         .toList());
     }
 }

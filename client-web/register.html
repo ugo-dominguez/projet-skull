@@ -6,8 +6,8 @@
   <title>Skull - Inscription</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
-  <header><h1>SKULL</h1></header>
+<body class="auth">
+<header id="app-header"><h1><a class="brand" href="index.html">SKULL</a></h1></header>
   <main>
     <div class="card">
       <h2>Créer un compte</h2>
@@ -33,7 +33,9 @@
     </div>
   </main>
   <script src="config.js"></script>
-  <script src="js/api.js"></script>
-  <script src="js/register.js"></script>
+  <script type="module">
+    import { RegisterController } from './js/controllers/RegisterController.js';
+    new RegisterController().init();
+  </script>
 </body>
 </html>

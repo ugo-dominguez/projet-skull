@@ -28,6 +28,18 @@ public class Round {
     @Column(name = "round_status", nullable = false)
     private RoundStatus status = RoundStatus.PLACING;
 
+    @Column(name = "current_seat", nullable = false, columnDefinition = "integer default 0")
+    private int currentSeat;
+
+    @Column(name = "challenger_seat")
+    private Integer challengerSeat;
+
+    @Column(name = "target_bid")
+    private Integer targetBid;
+
+    @Column(name = "revealed_flowers", nullable = false, columnDefinition = "integer default 0")
+    private int revealedFlowers;
+
     @OneToMany(mappedBy = "round", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("bidOrder asc")
     private List<Bid> bids = new ArrayList<>();

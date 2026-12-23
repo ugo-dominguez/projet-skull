@@ -1,84 +1,64 @@
 package fr.miage.skull.marketservice.controller;
 
-import fr.miage.skull.marketservice.model.Skin;
-import fr.miage.skull.marketservice.model.UserSkin;
-import fr.miage.skull.marketservice.repository.SkinRepository;
-import fr.miage.skull.marketservice.repository.UserSkinRepository;
+import fr.miage.skull.marketservice.service.SkinService;
+import fr.miage.skull.marketservice.service.SkinService.ChallengeView;
+import fr.miage.skull.marketservice.service.SkinService.CreateSkin;
+import fr.miage.skull.marketservice.service.SkinService.OwnedSkinView;
+import fr.miage.skull.marketservice.service.SkinService.PurchaseRequest;
+import fr.miage.skull.marketservice.service.SkinService.SkinView;
 import org.springframework.http.HttpStatus;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.UUID;
 
 @RestController
 public class SkinController {
-    record CreateSkin(String name, String description, String flowerImage, String skullImage) {}
-    record SkinView(UUID id, String name, String description, String flowerImage, String skullImage) {}
-    record OwnedSkinView(UUID skinId, String name, boolean equipped) {}
 
-    private final SkinRepository skins;
-    private final UserSkinRepository userSkins;
+    private final SkinService skins;
 
-    public SkinController(SkinRepository skins, UserSkinRepository userSkins) {
+    public SkinController(SkinService skins) {
         this.skins = skins;
-        this.userSkins = userSkins;
     }
 
-    private static SkinView toView(Skin s) {
-        return new SkinView(s.getId(), s.getName(), s.getDescription(),
-                s.getFlowerImage(), s.getSkullImage());
-    }
+    private static UUID userId(Jwt jwt) { return UUID.fromString(jwt.getSubject()); }
 
     @PostMapping("/skins")
     public SkinView create(@RequestBody CreateSkin req) {
-        if (skins.existsByName(req.name())) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Skin déjà existant");
-        }
-        Skin s = new Skin();
-        s.setName(req.name());
-        s.setDescription(req.description());
-        s.setFlowerImage(req.flowerImage());
-        s.setSkullImage(req.skullImage());
-        return toView(skins.save(s));
+        return skins.create(req);
     }
 
     @GetMapping("/skins")
     public List<SkinView> list() {
-        return skins.findAll().stream().map(SkinController::toView).toList();
+        return skins.list();
     }
 
-    @PostMapping("/users/{userId}/skins/{skinId}")
-    public OwnedSkinView buy(@PathVariable UUID userId, @PathVariable UUID skinId) {
-        Skin skin = skins.findById(skinId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Skin inconnu"));
-        if (userSkins.findByUserIdAndSkinId(userId, skinId).isPresent()) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Skin déjà acheté");
-        }
-        UserSkin us = new UserSkin();
-        us.setUserId(userId);
-        us.setSkin(skin);
-        us.setEquipped(false);
-        userSkins.save(us);
-        return new OwnedSkinView(skin.getId(), skin.getName(), false);
+    @PostMapping("/skins/{skinId}/challenge")
+    public ChallengeView challenge(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID skinId) {
+        return skins.challenge(userId(jwt), skinId);
     }
 
-    @GetMapping("/users/{userId}/skins")
-    @Transactional(readOnly = true)
-    public List<OwnedSkinView> owned(@PathVariable UUID userId) {
-        return userSkins.findByUserId(userId).stream()
-                .map(us -> new OwnedSkinView(us.getSkin().getId(), us.getSkin().getName(), us.isEquipped()))
-                .toList();
+    @PostMapping("/skins/{skinId}/purchase")
+    public SkinView purchase(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID skinId,
+                             @RequestBody PurchaseRequest req) {
+        return skins.purchase(userId(jwt), skinId, req);
     }
 
-    @PutMapping("/users/{userId}/skins/{skinId}/equip")
-    @Transactional
-    public OwnedSkinView equip(@PathVariable UUID userId, @PathVariable UUID skinId) {
-        UserSkin target = userSkins.findByUserIdAndSkinId(userId, skinId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Skin non possédé"));
-        userSkins.findByUserIdAndEquippedTrue(userId).ifPresent(cur -> cur.setEquipped(false));
-        target.setEquipped(true);
-        return new OwnedSkinView(skinId, target.getSkin().getName(), true);
+    @GetMapping("/me/skins")
+    public List<OwnedSkinView> owned(@AuthenticationPrincipal Jwt jwt) {
+        return skins.owned(userId(jwt));
+    }
+
+    @PutMapping("/me/skins/{skinId}/equip")
+    public OwnedSkinView equip(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID skinId) {
+        return skins.equip(userId(jwt), skinId);
+    }
+
+    @GetMapping("/internal/users/{userId}/skins/{skinId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void owns(@PathVariable UUID userId, @PathVariable UUID skinId) {
+        skins.requireOwned(userId, skinId);
     }
 }

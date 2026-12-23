@@ -1,55 +1,47 @@
-## Livrable n°2 - Développement principal, utilisateurs et parties
-EDT : **29 novembre 2026**
+## Livrable n°3 - Application complète
 
-Ce deuxième livrable contient les services concernant les utilisateurs et les parties.
-En se basant sur la conception (possibles modifications si besoin), le PlayerService et le GameService auront une première version.
+EDT : **20 décembre 2026**
 
-### 1. Infrastructure
-Squelette Spring Boot de chaque service (PlayerService, GameService, LadderService, MarketService), un `Dockerfile` par service et un `docker-compose.yaml` qui lance l'ensemble. Mise en place de la base de données avec persistance entre les redémarrages.
+Ce troisième livrable complète l'application, GameService reçoit sa logique de jeu et LadderService et le MarketService passent de prototypes à des services intégrés.
 
-### 2. PlayerService
-Le PlayerService sera implémenté, l'inscription, la connexion et la création de comptes administrateurs seront disponibles.
-Les signalements pourront être exécuté par des utilisateurs, et les bannissements par des administrateurs.
+### 1. Sécurité et intégration des services
 
-### 3. GameService 
-La création de parties, sélection du nombre de joueurs et d'IA, la liste des parties ouvertes et la possibilité de rejoindre ou quitté un salon.
-Si possible, effectuer un squelette du code concernant la logique de jeu.
+Des variables d'environnement dans le `docker-compose.yaml` seront ajoutés, une pour les identifiants admin, et une autre définissant un secret permettant aux services de le comparer au JWT signé du PlayerService donné à la connexion.
+Les rôles PLAYER et ADMIN restreignent les routes, et l'identité d'un utilisateur sera lue dans le token (refusé si joueur banni).
+Les identifiants du compte administrateur seront fournis par variables d'environnement.
 
-### 4. Client léger
-Pages inscription, connexion, tableau de bord avec liste des parties.
-## Authentification
+### 2. GameService
 
-### Inscription
-POST /players
-Content-Type: application/json
+Le déroulement complet d'une partie sera implémenté. Les tours sont contrôlés par le serveur et les IA jouent selon les règles de décision du sujet.
+Les motifs de disque seront vérifiés auprès du MarketService, à la fin de la partie, le résultat est transmis au LadderService.
 
-{
-  "email": "joueur@skull.fr",
-  "username": "Joueur1",
-  "password": "secret123"
-}
--> 201 Created
+### 3. LadderService & PlayerService
 
-### Connexion
-POST /players/login
-Content-Type: application/json
+Un joueur pourra en signaler un autre pendant une partie ou depuis son historique, où il pourra accéder au détail de ses parties précédentes et au classement général.
+Un admin dispose d'une interface depuis laquelle il peut bannir un joueur signalé.
 
-{
-  "email": "joueur@skull.fr",
-  "password": "secret123"
-}
--> 200 OK avec { id, email, username, admin, token }
+### 4. MarketService
 
-### Admin par defaut
-- Email : admin@skull.fr
-- Mot de passe : admin123
-- Cree automatiquement au demarrage s'il n'existe pas.
+Le MarketService proposera plusieurs apparences, l'achat se fait par résolution d'une opération mathématique. Une apparence achetée est disponible pour tous les joueurs. Les admins peuvent créer de nouvelles apparences.
 
-### Tableau de bord
-GET /players/{id}/dashboard
+### 5. Client léger
 
-Retourne les infos du joueur, les parties ouvertes (via game-service)
-et l'historique (via ladder-service).
+Les pages suivantes seront intégrées : Table de jeu ; historique des parties ;
+classement général ; marketplace ; interface admin
 
-Note : necessite que game-service et ladder-service soient lances.
-Les URLs sont configurables dans application.properties.
+### 6. Tests et documentation
+
+Chaque service devra avoir des tests, ils seront prouvés par des captures d'éxecutions. La spécification de l'API REST sera fournie par un Swagger.
+Le README.md expliquera comment lancer le projet.
+
+## Lancer le projet
+
+À partir de la racine du projet :
+```
+docker compose up -d --build
+```
+puis aller sur `http://localhost:3000`
+
+## Compte admin
+
+Il suffit de créer un fichier `.env` à la racine du projet, en se basant sur le fichier `.env.example` fourni.

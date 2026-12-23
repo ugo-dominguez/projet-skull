@@ -1,3 +1,16 @@
+x-jwt: &jwt
+  JWT_SECRET: ${JWT_SECRET:?JWT_SECRET manquant (32 caractères minimum) dans .env}
+  CORS_ALLOWED_ORIGINS: http://localhost:3000,http://127.0.0.1:3000
+
+x-remote-session: &remote-session
+  SERVICES_PLAYER_URL: http://player-service:8080
+
+x-spring-common: &spring-common
+  SPRING_DATASOURCE_USERNAME: skull
+  SPRING_DATASOURCE_PASSWORD: skull
+  SPRING_JPA_HIBERNATE_DDL_AUTO: update
+  SPRING_WEB_ERROR_INCLUDE_MESSAGE: always
+
 services:
   db:
     image: postgres:16
@@ -11,19 +24,25 @@ services:
     healthcheck:
       test: [ "CMD-SHELL", "pg_isready -U skull -d playerdb" ]
       interval: 5s
-      retries: 5
+      timeout: 5s
+      retries: 10
+
+  client:
+    build: ./client-web
+    ports:
+      - "3000:80"
 
   player-service:
     build: ./player-service
     ports:
       - "8081:8080"
     environment:
+      <<: [ *jwt, *spring-common ]
+      ADMIN_EMAIL: admin@skull.fr
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?ADMIN_PASSWORD manquant dans .env}
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/playerdb
       SERVICES_GAME_URL: http://game-service:8080
       SERVICES_LADDER_URL: http://ladder-service:8080
-      SPRING_DATASOURCE_USERNAME: skull
-      SPRING_DATASOURCE_PASSWORD: skull
-      SPRING_JPA_HIBERNATE_DDL_AUTO: update
     depends_on:
       db:
         condition: service_healthy
@@ -33,39 +52,42 @@ services:
     ports:
       - "8082:8080"
     environment:
+      <<: [ *jwt, *remote-session, *spring-common ]
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/gamedb
-      SPRING_DATASOURCE_USERNAME: skull
-      SPRING_DATASOURCE_PASSWORD: skull
-      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      SERVICES_LADDER_URL: http://ladder-service:8080
+      SERVICES_MARKET_URL: http://market-service:8080
+      GAME_TURN_TIMEOUT_MINUTES: 3
     depends_on:
       db:
         condition: service_healthy
+      player-service:
+        condition: service_started
 
   ladder-service:
     build: ./ladder-service
     ports:
       - "8083:8080"
     environment:
+      <<: [ *jwt, *remote-session, *spring-common ]
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/ladderdb
-      SPRING_DATASOURCE_USERNAME: skull
-      SPRING_DATASOURCE_PASSWORD: skull
-      SPRING_JPA_HIBERNATE_DDL_AUTO: update
     depends_on:
       db:
         condition: service_healthy
+      player-service:
+        condition: service_started
 
   market-service:
     build: ./market-service
     ports:
       - "8084:8080"
     environment:
+      <<: [ *jwt, *remote-session, *spring-common ]
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/marketdb
-      SPRING_DATASOURCE_USERNAME: skull
-      SPRING_DATASOURCE_PASSWORD: skull
-      SPRING_JPA_HIBERNATE_DDL_AUTO: update
     depends_on:
       db:
         condition: service_healthy
+      player-service:
+        condition: service_started
 
 volumes:
   pgdata:

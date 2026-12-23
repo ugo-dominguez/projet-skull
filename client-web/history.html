@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Skull - Historique</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header id="app-header"></header>
+  <main>
+    <div class="card">
+      <h2>Mes parties</h2>
+      <div id="message" class="message" hidden></div>
+      <table class="data">
+        <thead><tr><th>Partie</th><th>Date</th><th>Position</th><th>Points</th><th>Résultat</th></tr></thead>
+        <tbody id="history-body"></tbody>
+      </table>
+      <p id="empty" class="empty" hidden>Aucune partie jouée pour le moment.</p>
+    </div>
+  </main>
+  <script src="config.js"></script>
+  <script type="module">
+    import { HistoryController } from './js/controllers/HistoryController.js';
+    new HistoryController().init();
+  </script>
+</body>
+</html>

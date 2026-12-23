@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Skull - Classement</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header id="app-header"></header>
+  <main>
+    <div class="card">
+      <h2>Classement général</h2>
+      <div id="message" class="message" hidden></div>
+      <table class="data">
+        <thead><tr><th>#</th><th>Joueur</th><th>Victoires</th><th>Parties</th><th>Ratio</th></tr></thead>
+        <tbody id="ranking-body"></tbody>
+      </table>
+    </div>
+  </main>
+  <script src="config.js"></script>
+  <script type="module">
+    import { RankingController } from './js/controllers/RankingController.js';
+    new RankingController().init();
+  </script>
+</body>
+</html>
