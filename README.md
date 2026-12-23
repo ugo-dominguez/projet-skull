@@ -38,9 +38,9 @@ Le README.md expliquera comment lancer le projet.
 
 À partir de la racine du projet :
 ```
-docker compose up --build
-cd client-web && python3 -m http.server 3000
+docker compose up -d --build
 ```
+puis aller sur `http://localhost:3000`
 
 ## Compte admin
 
